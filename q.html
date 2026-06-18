@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advanced vertual Calendar Generator</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+
+    <h1>📅 Advanced Year Calendar</h1>
+
+    <div class="input-section">
+        <input type="number" id="year" placeholder="Enter Year">
+        <button onclick="generateCalendar()">Generate Calendar</button>
+    </div>
+
+    <div id="calendar"></div>
+
+</div>
+
+<script>
+
+const holidays = {
+    "01-01":"New Year",
+    "26-01":"Republic Day",
+    "15-08":"Independence Day",
+    "02-10":"Gandhi Jayanti",
+    "25-12":"Christmas"
+};
+
+function generateCalendar(){
+
+    let year = document.getElementById("year").value;
+
+    if(year === ""){
+        alert("Please Enter a Year");
+        return;
+    }
+
+    const months = [
+        "January","February","March","April",
+        "May","June","July","August",
+        "September","October","November","December"
+    ];
+
+    const days = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+
+    const today = new Date();
+
+    let output = "";
+
+    for(let month=0; month<12; month++){
+
+        let firstDay = new Date(year,month,1).getDay();
+        let totalDays = new Date(year,month+1,0).getDate();
+
+        output += `
+        <div class="month">
+        <h3>${months[month]} ${year}</h3>
+        <table>
+        <tr>
+        ${days.map(day=>`<th>${day}</th>`).join("")}
+        </tr>
+        `;
+
+        let dayCount = 1;
+
+        for(let i=0;i<6;i++){
+
+            output += "<tr>";
+
+            for(let j=0;j<7;j++){
+
+                if(i===0 && j<firstDay){
+                    output += "<td></td>";
+                }
+
+                else if(dayCount<=totalDays){
+
+                    let classes = "";
+                    let title = "";
+
+                    let currentDate =
+                    String(dayCount).padStart(2,"0") + "-" +
+                    String(month+1).padStart(2,"0");
+
+                    if(
+                        dayCount === today.getDate() &&
+                        month === today.getMonth() &&
+                        Number(year) === today.getFullYear()
+                    ){
+                        classes += " today";
+                    }
+
+                    if(holidays[currentDate]){
+                        classes += " holiday";
+                        title = holidays[currentDate];
+                    }
+
+                    output += `
+                    <td class="${classes}" title="${title}">
+                    ${dayCount}
+                    </td>
+                    `;
+
+                    dayCount++;
+                }
+
+                else{
+                    output += "<td></td>";
+                }
+            }
+
+            output += "</tr>";
+
+            if(dayCount>totalDays) break;
+        }
+
+        output += `
+        </table>
+        </div>
+        `;
+    }
+
+    document.getElementById("calendar").innerHTML = output;
+}
+
+</script>
+
+</body>
+</html>
